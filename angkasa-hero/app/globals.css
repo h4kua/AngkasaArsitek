@@ -32,32 +32,3 @@ body {
   outline: 2px solid var(--color-gold);
   outline-offset: 3px;
 }
-
-/* Slow Ken Burns drift for the fallback background. Only for users who have
-   NOT expressed a reduced-motion preference — see the (max) media guard.
-   The `animated` prop in ReducedMotionFallback gates this class to
-   full-tier users only; this media query is the second, independent guard
-   for anyone whose OS-level preference we should still respect. */
-@media (prefers-reduced-motion: no-preference) {
-  .hero-fallback-animated {
-    animation: hero-ken-burns 26s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes hero-ken-burns {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.06);
-  }
-}
-
-/* Fades the left-column headline out as the scroll reaches the structural
-   grid beat (0.35), so it doesn't sit over the busier material reveal.
-   Driven by the --scroll-progress custom property set directly in
-   useScrollTimeline's onUpdate — no React re-render involved. */
-.hero-overlay-fade {
-  opacity: clamp(0, calc((0.35 - var(--scroll-progress, 0)) * 6), 1);
-  transition: opacity 0.1s linear;
-}

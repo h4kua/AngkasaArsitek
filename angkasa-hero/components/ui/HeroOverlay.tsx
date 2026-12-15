@@ -53,11 +53,13 @@ export default function HeroOverlay() {
         className="absolute inset-0 -z-10"
       >
         <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_0%_100%,rgba(14,12,10,0.72)_0%,rgba(14,12,10,0.38)_45%,transparent_75%)]" />
-        <div className="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[rgba(14,12,10,0.45)] to-transparent" />
         {/* Portrait screens: the copy spans the full width and the sun glare
             sits right behind it, so the corner wash alone is not enough. */}
         <div className="absolute inset-x-0 bottom-0 h-[70%] bg-gradient-to-t from-[rgba(14,12,10,0.8)] via-[rgba(14,12,10,0.45)] to-transparent md:hidden" />
       </motion.div>
+      {/* Nav scrim stays for the whole film: the later shots put bright sky
+          right behind the nav. */}
+      <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-[rgba(14,12,10,0.5)] to-transparent" />
       <motion.nav
         initial={reduce ? false : { opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}

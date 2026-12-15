@@ -1,0 +1,223 @@
+"use client";
+
+import { useEffect, useRef, type RefObject } from "react";
+
+/**
+ * Scroll-driven film for the hero.
+ *
+ * Two modes, picked by FILM_SRC:
+ *  - VIDEO: a pre-rendered flythrough (studio render, Lumion/Enscape/Twinmotion
+ *    export, or similar) scrubbed by scroll. For smooth scrubbing the file
+ *    must be encoded with a keyframe on every frame, e.g.
+ *      ffmpeg -i in.mp4 -an -vf scale=1920:-2 -c:v libx264 -g 1 -crf 23 \
+ *             -pix_fmt yuv420p -movflags +faststart public/hero/film.mp4
+ *  - STILLS (current): the studio's own photoreal renders, cut together as a
+ *    "city → district → site → front door" sequence with a slow camera push
+ *    and crossfades, all driven by scroll.
+ *
+ * Either way it is plain DOM: no WebGL, no 3D libraries, and every frame only
+ * writes transform/opacity (compositor-only properties), so it stays smooth on
+ * phones that could not run the old real-time 3D scene.
+ */
+const FILM_SRC: string | null = null; // e.g. "/hero/film.mp4"
+
+interface Shot {
+  src: string;
+  /** Project caption, from src/lib/data.ts */
+  name: string;
+  meta: string;
+  /** object-position — keeps the subject in frame on portrait screens */
+  focus: string;
+  /** Camera move across the shot: scale and drift in % of the frame */
+  from: { s: number; x: number; y: number };
+  to: { s: number; x: number; y: number };
+}
+
+const SHOTS: Shot[] = [
+  {
+    src: "/hero/01-mp-mall.jpg",
+    name: "MP Mall",
+    meta: "Commercial · Pekanbaru · 2019",
+    focus: "45% 50%",
+    from: { s: 1.04, x: 0, y: 0 },
+    to: { s: 1.2, x: 1.5, y: 1 },
+  },
+  {
+    src: "/hero/02-parkville.jpg",
+    name: "The Parkville",
+    meta: "Housing · Rumbai · 2020",
+    focus: "50% 50%",
+    from: { s: 1.06, x: -1, y: 0 },
+    to: { s: 1.22, x: 0, y: 1.5 },
+  },
+  {
+    src: "/hero/03-cassaville-aerial.jpg",
+    name: "Cassaville",
+    meta: "Housing · Pekanbaru · 2022",
+    focus: "50% 50%",
+    from: { s: 1.06, x: 0, y: -1 },
+    to: { s: 1.24, x: -1, y: 1 },
+  },
+  {
+    src: "/hero/04-cassaville-gate.jpg",
+    name: "Cassaville",
+    meta: "Gate & clubhouse · Pekanbaru",
+    focus: "52% 60%",
+    from: { s: 1.12, x: 0, y: 1 },
+    to: { s: 1.02, x: 0, y: 0 },
+  },
+];
+
+/** Portion of each shot boundary spent crossfading into the next shot. */
+const FADE = 0.06;
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+// Gentle ease so each camera move starts and settles without a jolt.
+const ease = (t: number) => t * t * (3 - 2 * t);
+
+export default function ScrollFilm({
+  progressRef,
+  animated,
+}: {
+  progressRef: RefObject<number>;
+  animated: boolean;
+}) {
+  const shotRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const captionRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!animated) return;
+    let raf = 0;
+    let last = -1;
+
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const p = clamp01(progressRef.current ?? 0);
+      if (Math.abs(p - last) < 0.0002) return; // nothing moved: skip the frame
+      last = p;
+
+      if (barRef.current) barRef.current.style.transform = `scaleX(${p})`;
+
+      const video = videoRef.current;
+      if (video) {
+        if (video.duration) {
+          const target = p * (video.duration - 0.05);
+          if (Math.abs(video.currentTime - target) > 1 / 60) video.currentTime = target;
+        }
+        return;
+      }
+
+      const n = SHOTS.length;
+      const span = 1 / n;
+      SHOTS.forEach((shot, i) => {
+        const start = i * span;
+        const end = start + span;
+        // Opacity: fade in over the FADE window before the shot starts (the
+        // first shot is fully visible from 0), fade out after it ends (the
+        // last shot holds to the end).
+        const fadeIn = i === 0 ? 1 : clamp01((p - (start - FADE)) / FADE);
+        const fadeOut = i === n - 1 ? 1 : 1 - clamp01((p - end) / FADE);
+        const opacity = Math.min(fadeIn, fadeOut);
+
+        const el = shotRefs.current[i];
+        if (el) {
+          el.style.opacity = String(opacity);
+          el.style.visibility = opacity > 0.001 ? "visible" : "hidden";
+          if (opacity > 0.001) {
+            const t = ease(clamp01((p - (start - FADE)) / (span + 2 * FADE)));
+            const s = lerp(shot.from.s, shot.to.s, t);
+            const x = lerp(shot.from.x, shot.to.x, t);
+            const y = lerp(shot.from.y, shot.to.y, t);
+            el.style.transform = `translate3d(${x}%, ${y}%, 0) scale(${s})`;
+          }
+        }
+        const cap = captionRefs.current[i];
+        if (cap) cap.style.opacity = String(opacity);
+      });
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [animated, progressRef]);
+
+  return (
+    <div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-ink">
+      {FILM_SRC ? (
+        <video
+          ref={videoRef}
+          src={FILM_SRC}
+          muted
+          playsInline
+          preload="auto"
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+      ) : (
+        SHOTS.map((shot, i) => (
+          <div
+            key={shot.src}
+            ref={(el) => {
+              shotRefs.current[i] = el;
+            }}
+            className="absolute inset-0 will-change-[transform,opacity]"
+            style={{
+              opacity: i === 0 ? 1 : 0,
+              visibility: i === 0 ? "visible" : "hidden",
+              transform: `scale(${shot.from.s})`,
+            }}
+          >
+            {/* Plain <img>: these are fixed, pre-sized studio renders and the
+                transform loop needs a stable element, not next/image's
+                responsive wrapper. The first frame loads eagerly (it is the
+                LCP image); the rest lazily. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={shot.src}
+              alt=""
+              decoding="async"
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchPriority={i === 0 ? "high" : "auto"}
+              className="h-full w-full object-cover"
+              style={{ objectPosition: shot.focus }}
+            />
+          </div>
+        ))
+      )}
+
+      {/* Cinematic grade: soft vignette + a low warm wash so the four renders,
+          made at different times, read as one sequence. */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(14,12,10,0.55)_100%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[rgba(201,164,104,0.06)] mix-blend-soft-light" />
+
+      {/* Project caption for the shot on screen */}
+      {!FILM_SRC && (
+        <div className="pointer-events-none absolute top-20 right-6 text-right md:top-auto md:right-10 md:bottom-10">
+          {SHOTS.map((shot, i) => (
+            <div
+              key={shot.src}
+              ref={(el) => {
+                captionRefs.current[i] = el;
+              }}
+              className="absolute top-0 right-0 whitespace-nowrap md:top-auto md:bottom-0"
+              style={{ opacity: i === 0 ? 1 : 0 }}
+            >
+              <p className="font-display text-sm font-semibold tracking-[0.2em] text-stone uppercase">
+                {shot.name}
+              </p>
+              <p className="mt-1 text-[11px] tracking-[0.18em] text-stone/70 uppercase">
+                {shot.meta}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Scroll progress hairline */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-stone/15">
+        <div ref={barRef} className="h-full origin-left bg-gold" style={{ transform: "scaleX(0)" }} />
+      </div>
+    </div>
+  );
+}
