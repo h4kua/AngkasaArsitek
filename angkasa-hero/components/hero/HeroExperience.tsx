@@ -25,7 +25,7 @@ export default function HeroExperience() {
     <section
       ref={containerRef}
       className="relative bg-ink"
-      style={{ height: animated ? `${SCROLL_HEIGHT_VH}vh` : "100vh" }}
+      style={{ height: animated ? `${SCROLL_HEIGHT_VH}svh` : "100svh" }}
     >
       <a
         href="#site-content"
@@ -34,7 +34,9 @@ export default function HeroExperience() {
         Skip intro animation
       </a>
 
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
+      {/* svh, not vh: on phones 100vh includes the area under the browser
+          toolbar, which cut off the CTA, caption and progress line. */}
+      <div className="sticky top-0 h-svh w-full overflow-hidden">
         <ScrollFilm progressRef={progressRef} animated={animated} />
         <HeroOverlay />
       </div>

@@ -15,6 +15,13 @@ const links = [
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
+/** "/karya/mp-mall" still highlights "Projects"; "/" only matches itself. */
+function isActive(pathname: string, href: string) {
+  return href === "/"
+    ? pathname === "/"
+    : pathname === href || pathname.startsWith(`${href}/`);
+}
+
 /**
  * A floating glass panel rather than a full-bleed bar -- it reads as one
  * object suspended above the page instead of a strip fused to the
@@ -59,7 +66,7 @@ export default function Nav() {
 
           <nav className="hidden items-center gap-8 lg:flex">
             {links.map((link) => {
-              const active = pathname === link.href;
+              const active = isActive(pathname, link.href);
               return (
                 <Link
                   key={link.href}
@@ -133,7 +140,7 @@ export default function Nav() {
                       href={link.href}
                       onClick={() => setOpen(false)}
                       className={`flex min-h-11 items-center font-display text-lg font-medium ${
-                        pathname === link.href ? "text-paper" : "text-muted"
+                        isActive(pathname, link.href) ? "text-paper" : "text-muted"
                       }`}
                     >
                       {link.label}
