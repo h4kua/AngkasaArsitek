@@ -259,6 +259,46 @@ function Boulders({ entranceRef }: { entranceRef: RefObject<number> }) {
   );
 }
 
+/**
+ * Baked contact shadow: a soft dark falloff painted once into a small canvas
+ * texture and laid on the ground under the plinth. Without it nothing dark
+ * touched the base of the house (the key light throws its shadow behind), so
+ * the villa read as hovering above the lawn. Costs one textured quad, versus
+ * drei <ContactShadows>, which re-renders scene depth every frame.
+ */
+function GroundContact({ entranceRef }: { entranceRef: RefObject<number> }) {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const texture = useMemo(() => {
+    const size = 256;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext("2d")!;
+    const g = ctx.createRadialGradient(size / 2, size / 2, size * 0.18, size / 2, size / 2, size / 2);
+    g.addColorStop(0, "rgba(0,0,0,0.75)");
+    g.addColorStop(0.55, "rgba(0,0,0,0.35)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+    return new THREE.CanvasTexture(canvas);
+  }, []);
+
+  useFrame(() => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    const e = entranceRef.current;
+    mesh.visible = e > 0.002;
+    (mesh.material as THREE.MeshBasicMaterial).opacity = e;
+  });
+
+  return (
+    <mesh ref={meshRef} rotation={[-Math.PI / 2, 0, 0]} position={[4.1, 0.02, -0.15]} renderOrder={1}>
+      {/* slightly larger than the 7.8 x 4.8 plinth so the falloff shows past its edge */}
+      <planeGeometry args={[11, 7.5]} />
+      <meshBasicMaterial map={texture} transparent opacity={0} depthWrite={false} />
+    </mesh>
+  );
+}
+
 function GlassFacade({
   spec,
   glassOpacityRef,
@@ -456,6 +496,7 @@ export default function ArchitectureSequence({
 
       <SlatScreen entranceRef={entranceRef} crossfadeRef={crossfadeRef} />
       <Boulders entranceRef={entranceRef} />
+      <GroundContact entranceRef={entranceRef} />
 
       {GLASS_FACADES.map((spec, i) => (
         <GlassFacade

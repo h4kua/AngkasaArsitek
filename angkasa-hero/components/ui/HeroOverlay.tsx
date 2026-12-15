@@ -22,12 +22,12 @@ export default function HeroOverlay() {
   useEffect(() => {
     let raf = 0;
     const read = () => {
+      // Read the inline style directly: getComputedStyle() here forced a full
+      // style recalculation on every animation frame.
       const v = parseFloat(
-        getComputedStyle(document.documentElement).getPropertyValue(
-          "--scroll-progress"
-        )
+        document.documentElement.style.getPropertyValue("--scroll-progress")
       );
-      if (!Number.isNaN(v)) progress.set(v);
+      if (!Number.isNaN(v) && v !== progress.get()) progress.set(v);
       raf = requestAnimationFrame(read);
     };
     raf = requestAnimationFrame(read);

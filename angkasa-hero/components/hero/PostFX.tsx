@@ -4,24 +4,19 @@ import {
   EffectComposer,
   Bloom,
   Vignette,
-  N8AO,
   BrightnessContrast,
   HueSaturation,
 } from "@react-three/postprocessing";
 
+// N8AO (and the normal pass it needed) was dropped: together they rendered the
+// scene an extra time every frame and then ran a full-screen AO shader on top.
+// Real shadow maps already ground the villa; the AO's visual gain did not
+// justify its cost. The remaining effects merge into one cheap full-screen
+// pass plus bloom's mip chain.
 export default function PostFX() {
   return (
-    <EffectComposer multisampling={0} enableNormalPass>
-      {/* Contact AO — deeper darkening under the cantilever and planting. */}
-      <N8AO
-        aoRadius={0.5}
-        intensity={1.4}
-        distanceFalloff={1}
-        quality="performance"
-        halfRes
-      />
-      {/* Bloom only on genuine highlights now. The old 0.72 threshold let the
-          whole bright sky bloom, which is what made every frame look hazy. */}
+    <EffectComposer multisampling={0}>
+      {/* Bloom only on genuine highlights (glazing glow, sun), not the sky. */}
       <Bloom
         intensity={0.45}
         luminanceThreshold={0.88}

@@ -135,7 +135,7 @@ export default function SkyLayer({
         intensity={2.0}
         color="#F2DCAE"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1024, 1024]}
         shadow-camera-left={-14}
         shadow-camera-right={14}
         shadow-camera-top={14}
@@ -166,7 +166,7 @@ export default function SkyLayer({
         <Clouds limit={12} material={THREE.MeshLambertMaterial}>
           <Cloud
             seed={1}
-            segments={24}
+            segments={12}
             bounds={[10, 1.2, 3]}
             volume={7}
             color={PALETTE.stone}
@@ -178,7 +178,7 @@ export default function SkyLayer({
           />
           <Cloud
             seed={2}
-            segments={20}
+            segments={10}
             bounds={[8, 1, 3]}
             volume={5}
             color={PALETTE.mist}

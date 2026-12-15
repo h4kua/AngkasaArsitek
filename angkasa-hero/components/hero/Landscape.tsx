@@ -87,7 +87,7 @@ function CanopyTier({
   });
 
   return (
-    <Instances limit={TREE_COUNT} castShadow>
+    <Instances limit={TREE_COUNT}>
       <coneGeometry args={[radius, height, 8]} />
       <meshStandardMaterial
         ref={matRef}
@@ -127,7 +127,7 @@ function TreeInstances({
 
   return (
     <>
-      <Instances limit={TREE_COUNT} castShadow>
+      <Instances limit={TREE_COUNT}>
         <cylinderGeometry args={[0.05, 0.09, 1, 6]} />
         <meshStandardMaterial
           ref={trunkMatRef}
@@ -170,7 +170,7 @@ export default function Landscape({
 
     if (materialRef.current) materialRef.current.opacity = reveal;
     if (groundRef.current) {
-      groundRef.current.scale.setScalar(THREE.MathUtils.lerp(0.85, 1, reveal));
+      groundRef.current.visible = reveal > 0.002;
     }
 
     windRef.current = mapRange(
@@ -183,7 +183,9 @@ export default function Landscape({
   return (
     <group>
       <mesh ref={groundRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
-        <circleGeometry args={[16, 64]} />
+        {/* Wide enough that its edge is lost in the fog: the old 16-unit disc
+            ended visibly at the horizon and read as a floating island. */}
+        <circleGeometry args={[400, 48]} />
         <meshStandardMaterial
           ref={materialRef}
           color={PALETTE.grass}
