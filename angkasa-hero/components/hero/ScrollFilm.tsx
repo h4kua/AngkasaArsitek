@@ -22,49 +22,54 @@ import { useEffect, useRef, type RefObject } from "react";
 const FILM_SRC: string | null = null; // e.g. "/hero/film.mp4"
 
 interface Shot {
+  /** Base path; served as `${src}-1920.webp` and `${src}-2560.webp`. The
+   * studio renders were only 1024px wide and went soft when filling a
+   * screen, so these are 4x Real-ESRGAN upscales, downsized and re-encoded. */
   src: string;
   /** Project caption, from src/lib/data.ts */
   name: string;
   meta: string;
   /** object-position — keeps the subject in frame on portrait screens */
   focus: string;
-  /** Camera move across the shot: scale and drift in % of the frame */
+  /** Camera move across the shot: scale and drift in % of the frame. Kept
+   * small (max 1.08x): the source renders are only 1024px wide, and every
+   * extra bit of zoom on top of filling the screen shows up as blur. */
   from: { s: number; x: number; y: number };
   to: { s: number; x: number; y: number };
 }
 
 const SHOTS: Shot[] = [
   {
-    src: "/hero/01-mp-mall.jpg",
+    src: "/hero/01-mp-mall",
     name: "MP Mall",
     meta: "Commercial · Pekanbaru · 2019",
     focus: "45% 50%",
-    from: { s: 1.04, x: 0, y: 0 },
-    to: { s: 1.2, x: 1.5, y: 1 },
+    from: { s: 1.0, x: 0, y: 0 },
+    to: { s: 1.08, x: 1, y: 0.6 },
   },
   {
-    src: "/hero/02-parkville.jpg",
+    src: "/hero/02-parkville",
     name: "The Parkville",
     meta: "Housing · Rumbai · 2020",
     focus: "50% 50%",
-    from: { s: 1.06, x: -1, y: 0 },
-    to: { s: 1.22, x: 0, y: 1.5 },
+    from: { s: 1.0, x: 0, y: 0 },
+    to: { s: 1.08, x: 0, y: 1 },
   },
   {
-    src: "/hero/03-cassaville-aerial.jpg",
+    src: "/hero/03-cassaville-aerial",
     name: "Cassaville",
     meta: "Housing · Pekanbaru · 2022",
     focus: "50% 50%",
-    from: { s: 1.06, x: 0, y: -1 },
-    to: { s: 1.24, x: -1, y: 1 },
+    from: { s: 1.0, x: 0, y: 0 },
+    to: { s: 1.08, x: -0.6, y: 0.6 },
   },
   {
-    src: "/hero/04-cassaville-gate.jpg",
+    src: "/hero/04-cassaville-gate",
     name: "Cassaville",
     meta: "Gate & clubhouse · Pekanbaru",
     focus: "52% 60%",
-    from: { s: 1.12, x: 0, y: 1 },
-    to: { s: 1.02, x: 0, y: 0 },
+    from: { s: 1.08, x: 0, y: 0.6 },
+    to: { s: 1.0, x: 0, y: 0 },
   },
 ];
 
@@ -174,7 +179,10 @@ export default function ScrollFilm({
                 LCP image); the rest lazily. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={shot.src}
+              src={`${shot.src}-1920.webp`}
+              srcSet={`${shot.src}-1920.webp 1920w, ${shot.src}-2560.webp 2560w`}
+              // object-cover fills the wider of viewport width or 16:9 height
+              sizes="max(100vw, 177.78vh)"
               alt=""
               decoding="async"
               loading={i === 0 ? "eager" : "lazy"}
