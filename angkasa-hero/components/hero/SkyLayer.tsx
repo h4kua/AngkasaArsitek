@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, type ElementRef, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Sky, Clouds, Cloud } from "@react-three/drei";
+import { Sky, Clouds, Cloud, Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
 import { BREAKPOINTS, mapRange, PALETTE } from "./constants";
 
@@ -86,16 +86,21 @@ export default function SkyLayer({
     // else in the scene. That was the single biggest cause of the reported
     // slowdown during the architecture-reveal scenes. The key light is now
     // static; only the sky visual moves.
-    const elevation = THREE.MathUtils.lerp(0.08, 0.22, mapRange(p, 0, 1));
+    // Sun sits to the LEFT and climbs higher through the sequence. Keeping it
+    // off to the side (not dead-centre behind the villa) stops the earlier
+    // blown-out backlight that washed the whole scene to near-white, and
+    // matches the reference composition: architecture right, open sky left.
+    const elevation = THREE.MathUtils.lerp(0.12, 0.3, mapRange(p, 0, 1));
     const sunUniform = skyRef.current?.material.uniforms.sunPosition;
-    if (sunUniform) sunUniform.value.set(0.42, elevation, -0.62);
+    if (sunUniform) sunUniform.value.set(-0.32, elevation, -0.5);
 
     // Fog thins as the landscape resolves (spec: "subtle fog" in scene 1,
-    // "morning mist" easing by scene 2).
+    // "morning mist" easing by scene 2). Kept far lighter than before — the
+    // old density hazed the whole composition into a flat cream wash.
     if (fogRef.current) {
       const density = THREE.MathUtils.lerp(
-        0.045,
-        0.014,
+        0.02,
+        0.005,
         mapRange(p, BREAKPOINTS.skyOnly, BREAKPOINTS.landscapeReveal)
       );
       fogRef.current.density = density;
@@ -109,30 +114,53 @@ export default function SkyLayer({
 
   return (
     <>
-      <fogExp2 ref={fogRef} attach="fog" args={[PALETTE.skyDawn, 0.03]} />
+      <fogExp2 ref={fogRef} attach="fog" args={[PALETTE.skyDawn, 0.02]} />
       <Sky
         ref={skyRef}
-        sunPosition={[0.42, 0.08, -0.62]}
-        turbidity={6}
-        rayleigh={1.4}
-        mieCoefficient={0.02}
-        mieDirectionalG={0.85}
+        sunPosition={[-0.32, 0.12, -0.5]}
+        turbidity={4}
+        rayleigh={2.4}
+        mieCoefficient={0.015}
+        mieDirectionalG={0.8}
       />
+
+      {/* Golden key light from the left, matching the sun. Dropped from 2.6 to
+          2.0 — combined with the sky backlight the old value crushed every
+          highlight. Softer, larger shadow map for cleaner contact shadows. */}
       <directionalLight
-        position={[16, 11, -10]}
-        intensity={2.6}
-        color={PALETTE.gold}
+        // Front-left, not behind: from z<0 the camera-facing (+z) facades
+        // sat entirely in shadow and read as flat slate-blue, hiding the
+        // glazing frames and the timber slat screen.
+        position={[-12, 13, 9]}
+        intensity={2.0}
+        color="#F2DCAE"
         castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-camera-left={-12}
-        shadow-camera-right={12}
-        shadow-camera-top={12}
-        shadow-camera-bottom={-12}
+        shadow-mapSize={[2048, 2048]}
+        shadow-camera-left={-14}
+        shadow-camera-right={14}
+        shadow-camera-top={14}
+        shadow-camera-bottom={-14}
         shadow-bias={-0.0004}
+        shadow-normalBias={0.02}
       />
-      <hemisphereLight
-        args={[PALETTE.skyDeep, PALETTE.sage, 0.5]}
-      />
+
+      {/* Cool rim light from the opposite side separates the dark timber roof
+          from the sky and keeps the shadowed faces from going muddy. */}
+      <directionalLight position={[10, 6, 8]} intensity={0.45} color={PALETTE.mist} />
+
+      <hemisphereLight args={[PALETTE.skyDeep, PALETTE.grass, 0.65]} />
+
+      {/* In-scene image-based lighting (no network HDRI). A few Lightformers
+          build an environment map so the water and glass pick up real sky/sun
+          reflections instead of reading as flat planes. background={false}
+          keeps the drei <Sky> as the visible backdrop. frames={1} renders the
+          cubemap once at mount — it is static, so re-rendering it every frame
+          would be pure GPU waste. */}
+      <Environment resolution={128} frames={1} background={false}>
+        <Lightformer form="rect" intensity={1.2} color={PALETTE.skyDeep} position={[0, 8, 0]} rotation-x={Math.PI / 2} scale={[30, 30, 1]} />
+        <Lightformer form="circle" intensity={3} color="#F2DCAE" position={[-10, 4, -6]} scale={4} />
+        <Lightformer form="rect" intensity={0.6} color={PALETTE.grass} position={[0, -2, 0]} rotation-x={-Math.PI / 2} scale={[30, 30, 1]} />
+      </Environment>
 
       <group ref={cloudGroupRef}>
         <Clouds limit={12} material={THREE.MeshLambertMaterial}>

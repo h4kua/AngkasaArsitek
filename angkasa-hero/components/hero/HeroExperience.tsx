@@ -48,7 +48,7 @@ export default function HeroExperience() {
             gl={{
               antialias: true,
               toneMapping: THREE.ACESFilmicToneMapping,
-              toneMappingExposure: 1.05,
+              toneMappingExposure: 0.92,
             }}
             camera={{ fov: 32, near: 0.1, far: 200, position: [0, 6.5, 34] }}
             aria-hidden="true"

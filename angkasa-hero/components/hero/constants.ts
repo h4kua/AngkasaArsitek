@@ -25,6 +25,17 @@ export const PALETTE = {
   mist: "#B9C4CC", // cool pale blue-grey — glass, water highlights
   skyDawn: "#F4CFA0", // sky gradient — horizon
   skyDeep: "#5D7396", // sky gradient — zenith
+
+  // --- Richer, higher-contrast architectural + planting tones. The baseline
+  // read washed-out and grey; these pull the three material zones apart and
+  // give the vegetation real depth instead of flat triangles. ---
+  render: "#F3EFE7", // bright white render / plaster — the lightest mass
+  travertine: "#C7B295", // warm stone — mid volumes + plinth
+  walnut: "#2E2017", // dark timber — roof soffit + slat screen
+  glass: "#8FA6B4", // cooler tinted glazing
+  foliageLo: "#2B3A24", // deep canopy shadow green
+  foliageHi: "#4C6138", // lit canopy green
+  grass: "#36452E", // ground / lawn — darker than sage for contrast
 } as const;
 
 /** Clamped linear remap of `value` from [inMin, inMax] to [0, 1]. */

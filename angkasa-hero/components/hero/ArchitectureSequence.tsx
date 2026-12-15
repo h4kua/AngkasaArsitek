@@ -25,7 +25,7 @@ import { Instances, Instance } from "@react-three/drei";
 import * as THREE from "three";
 import { BREAKPOINTS, mapRange, PALETTE } from "./constants";
 
-const WOOD = "#4A3324";
+const WOOD = PALETTE.walnut;
 
 interface Volume {
   position: [number, number, number];
@@ -33,31 +33,71 @@ interface Volume {
   material: "render" | "travertine" | "wood";
 }
 
-// Loosely reads left-to-right, back-to-front against the reference image.
+// A coherent two-storey modern villa. Every volume now ABUTS its neighbours
+// (shared faces, no floating pieces), and each glass facade sits FLUSH on the
+// front face of the mass behind it — the earlier layout left the main glazing
+// hanging ~2 units in front of the nearest wall, which read as a floating
+// black slab rather than a window. Footprint ~x[2..6.4], z[-1.8..1.5].
+// cy values make stacked masses INTERPENETRATE slightly rather than share a
+// face — two coplanar faces (ground top vs upper bottom, roof vs upper top)
+// z-fight, and a z-fighting quad reveals its triangulation diagonal, which is
+// exactly the stray diagonal lines seen across the finished facades.
+const GROUND = { cx: 4.2, cy: 0.95, cz: -0.3, w: 4.4, h: 1.9, d: 3.0 };
+const UPPER = { cx: 4.8, cy: 2.45, cz: -0.55, w: 3.6, h: 1.3, d: 2.4 };
+
 const VOLUMES: Volume[] = [
-  { position: [4.6, 1.0, -1.7], size: [3.6, 2.0, 0.4], material: "render" }, // rear wall / stair core
-  { position: [5.85, 2.15, -1.3], size: [2.6, 1.5, 2.8], material: "render" }, // upper 2nd-story volume
-  { position: [5.7, 0.55, 0.4], size: [2.0, 1.1, 2.0], material: "travertine" }, // lower forward volume
-  { position: [4, 0.12, -0.5], size: [7.6, 0.24, 4.6], material: "travertine" }, // podium / plinth
-  { position: [2.1, 2.55, -1], size: [9.4, 0.16, 4.2], material: "wood" }, // cantilevered roof slab
+  // podium / plinth under the whole house
+  { position: [4.1, 0.1, -0.15], size: [7.8, 0.2, 4.8], material: "travertine" },
+  // ground-floor main mass (white render)
+  { position: [GROUND.cx, GROUND.cy, GROUND.cz], size: [GROUND.w, GROUND.h, GROUND.d], material: "render" },
+  // cantilevered upper floor, set back and offset right (white render)
+  { position: [UPPER.cx, UPPER.cy, UPPER.cz], size: [UPPER.w, UPPER.h, UPPER.d], material: "render" },
+  // warm travertine entry wing, abutting the ground mass on the left
+  { position: [1.95, 0.85, 0.55], size: [1.7, 1.7, 2.0], material: "travertine" },
+  // flat cantilevered roof slab capping the upper floor with an overhang
+  // (sits low enough that the upper mass top is buried inside it, no coplanar face)
+  { position: [4.4, 3.05, -0.4], size: [5.6, 0.18, 3.6], material: "wood" },
+  // slim porch canopy floating over the ground-floor entrance (dark timber)
+  { position: [2.9, 2.15, 1.1], size: [3.2, 0.14, 1.5], material: "wood" },
 ];
 
+// Flush glazing on the front (+z) faces of the two main masses.
 const GLASS_FACADES: { position: [number, number, number]; size: [number, number] }[] = [
-  { position: [3.7, 1.05, 0.42], size: [3.4, 1.9] },
-  { position: [5.85, 2.1, 0.12], size: [1.1, 1.3] },
+  // ground-floor curtain wall, flush on the main mass front face
+  { position: [GROUND.cx - 0.2, GROUND.cy - 0.1, GROUND.cz + GROUND.d / 2 + 0.02], size: [GROUND.w - 0.5, GROUND.h - 0.5] },
+  // upper-floor window band, flush on the upper mass front face
+  { position: [UPPER.cx, UPPER.cy, UPPER.cz + UPPER.d / 2 + 0.02], size: [UPPER.w - 0.6, UPPER.h - 0.4] },
 ];
 
-const SLAT_COUNT = 11;
-const SLAT_X_RANGE: [number, number] = [4.75, 6.95];
+// Vertical timber brise-soleil on the travertine entry wing's front face.
+const SLAT_COUNT = 9;
+const SLAT_X_RANGE: [number, number] = [1.25, 2.65];
+const SLAT_Y = 0.95;
+const SLAT_Z = 1.58;
+const SLAT_HEIGHT = 1.5;
 
 function materialColor(kind: Volume["material"]) {
   switch (kind) {
     case "render":
-      return PALETTE.stone;
+      return PALETTE.render;
     case "travertine":
-      return PALETTE.clay;
+      return PALETTE.travertine;
     case "wood":
       return WOOD;
+  }
+}
+
+// Per-material surface response, so the three zones no longer read as one flat
+// grey. Render is matte plaster, travertine a soft honed stone, wood a satin
+// timber that catches a little of the sky.
+function materialSurface(kind: Volume["material"]) {
+  switch (kind) {
+    case "render":
+      return { roughness: 0.92, metalness: 0.0, envMapIntensity: 0.35 };
+    case "travertine":
+      return { roughness: 0.72, metalness: 0.0, envMapIntensity: 0.55 };
+    case "wood":
+      return { roughness: 0.5, metalness: 0.04, envMapIntensity: 0.7 };
   }
 }
 
@@ -70,6 +110,7 @@ function VolumeMesh({
   entranceRef: RefObject<number>;
   crossfadeRef: RefObject<number>;
 }) {
+  const wireMeshRef = useRef<THREE.Mesh>(null);
   const wireMatRef = useRef<THREE.MeshBasicMaterial>(null);
   const solidMatRef = useRef<THREE.MeshStandardMaterial>(null);
   const solidMeshRef = useRef<THREE.Mesh>(null);
@@ -80,11 +121,31 @@ function VolumeMesh({
     // Wireframe fades IN with entrance — it must never be visible before
     // its scene (a real bug in an earlier pass left it at opacity 1 from
     // scroll position 0, floating in the sky before scene 1-2 played).
-    // It settles to a faint residual accent rather than fully disappearing
-    // once the solid volume takes over.
-    const wireOpacity = entrance * THREE.MathUtils.lerp(1, 0.12, t);
+    // Fully fades out once the solid volume takes over — the old 0.12 residual
+    // left faint diagonal wireframe lines across the finished facades that read
+    // as stray glitches.
+    const wireOpacity = entrance * THREE.MathUtils.lerp(1, 0, t);
     if (wireMatRef.current) wireMatRef.current.opacity = wireOpacity;
-    if (solidMatRef.current) solidMatRef.current.opacity = entrance * t;
+    // An opacity-0 wireframe is still DRAWN: it writes its edge lines into the
+    // depth buffer, and the solid face sitting at the same depth then fails
+    // the depth test along those lines — one dark diagonal per box face, even
+    // with an unlit material. Hide the wireframe outright once it is invisible.
+    if (wireMeshRef.current) wireMeshRef.current.visible = wireOpacity > 0.002;
+    const solidOpacity = entrance * t;
+    const solidMat = solidMatRef.current;
+    if (solidMat) {
+      solidMat.opacity = solidOpacity;
+      // Once fully faded in, render the mass in the opaque pass. Left in the
+      // transparent pass, overlapping masses are sorted per object and can
+      // draw over each other in the wrong order; opaque also lets the glass
+      // (transparent) blend correctly on top.
+      const wantTransparent = solidOpacity < 0.999;
+      if (solidMat.transparent !== wantTransparent) {
+        solidMat.transparent = wantTransparent;
+        solidMat.needsUpdate = true;
+      }
+    }
+    if (solidMeshRef.current) solidMeshRef.current.visible = solidOpacity > 0.002;
     if (solidMeshRef.current) {
       solidMeshRef.current.scale.setScalar(THREE.MathUtils.lerp(0.985, 1, t));
     }
@@ -93,10 +154,11 @@ function VolumeMesh({
   return (
     <group position={volume.position}>
       {/* Wireframe guide (scene 3) */}
-      <mesh>
+      <mesh ref={wireMeshRef}>
         <boxGeometry args={volume.size} />
         <meshBasicMaterial
           ref={wireMatRef}
+          depthWrite={false}
           color={PALETTE.gold}
           wireframe
           transparent
@@ -112,12 +174,14 @@ function VolumeMesh({
         castShadow={volume.size[1] > 0.3}
         receiveShadow
       >
-        <boxGeometry args={volume.size} />
+        {/* Subdivided so per-vertex fog (vFogDepth) no longer interpolates
+            across one giant triangle pair — that mismatch drew a faint diagonal
+            seam corner-to-corner on every large flat face. */}
+        <boxGeometry args={[...volume.size, 4, 4, 4]} />
         <meshStandardMaterial
           ref={solidMatRef}
           color={materialColor(volume.material)}
-          roughness={volume.material === "wood" ? 0.6 : 0.8}
-          metalness={0.03}
+          {...materialSurface(volume.material)}
           transparent
           opacity={0}
         />
@@ -133,7 +197,7 @@ function SlatScreen({
   entranceRef: RefObject<number>;
   crossfadeRef: RefObject<number>;
 }) {
-  const matRef = useRef<THREE.MeshStandardMaterial>(null);
+  const groupRef = useRef<THREE.Group>(null);
   const slats = useMemo(() => {
     const [minX, maxX] = SLAT_X_RANGE;
     return Array.from({ length: SLAT_COUNT }, (_, i) => {
@@ -142,25 +206,28 @@ function SlatScreen({
     });
   }, []);
 
+  // Nine plain meshes sharing one geometry + material. The previous drei
+  // <Instances> version never showed up on screen (its bounds sat at the
+  // origin, so the batch was culled); at nine slats instancing saves nothing.
+  const geometry = useMemo(() => new THREE.BoxGeometry(0.07, SLAT_HEIGHT, 0.08), []);
+  const material = useMemo(
+    () => new THREE.MeshStandardMaterial({ color: WOOD, roughness: 0.65, transparent: true, opacity: 0 }),
+    []
+  );
+
   useFrame(() => {
     const opacity = entranceRef.current * crossfadeRef.current;
-    if (matRef.current) matRef.current.opacity = opacity;
+    const first = groupRef.current?.children[0] as THREE.Mesh | undefined;
+    if (first) (first.material as THREE.MeshStandardMaterial).opacity = opacity;
+    if (groupRef.current) groupRef.current.visible = opacity > 0.002;
   });
 
   return (
-    <Instances limit={SLAT_COUNT} castShadow={false}>
-      <boxGeometry args={[0.07, 1.5, 0.06]} />
-      <meshStandardMaterial
-        ref={matRef}
-        color={WOOD}
-        roughness={0.65}
-        transparent
-        opacity={0}
-      />
+    <group ref={groupRef}>
       {slats.map((s, i) => (
-        <Instance key={i} position={[s.x, 2.15, 0.16]} />
+        <mesh key={i} geometry={geometry} material={material} position={[s.x, SLAT_Y, SLAT_Z]} />
       ))}
-    </Instances>
+    </group>
   );
 }
 
@@ -203,8 +270,43 @@ function GlassFacade({
 }) {
   const glassRef = useRef<THREE.MeshStandardMaterial>(null);
   const lightMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const frameGroupRef = useRef<THREE.Group>(null);
+
+  // One shared timber material for every frame + mullion piece, so a single
+  // opacity write in useFrame fades them all together.
+  const frameMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: WOOD,
+        roughness: 0.5,
+        metalness: 0.05,
+        transparent: true,
+        opacity: 0,
+      }),
+    []
+  );
+
+  // Dark mullion grid over each facade: two verticals + one horizontal,
+  // inset slightly in front of the glass. Cheap, but it's what makes the
+  // planes read as architectural glazing rather than tinted rectangles.
+  const [fw, fh] = spec.size;
+  const mullions: { pos: [number, number, number]; size: [number, number, number] }[] = [
+    { pos: [-fw / 6, 0, 0.02], size: [0.03, fh, 0.02] },
+    { pos: [fw / 6, 0, 0.02], size: [0.03, fh, 0.02] },
+    { pos: [0, 0, 0.02], size: [fw, 0.03, 0.02] },
+  ];
+  const frame: { pos: [number, number, number]; size: [number, number, number] }[] = [
+    { pos: [-fw / 2, 0, 0.02], size: [0.04, fh, 0.04] },
+    { pos: [fw / 2, 0, 0.02], size: [0.04, fh, 0.04] },
+    { pos: [0, fh / 2, 0.02], size: [fw, 0.04, 0.04] },
+    { pos: [0, -fh / 2, 0.02], size: [fw, 0.04, 0.04] },
+  ];
 
   useFrame(() => {
+    // Reached through the mesh (not the memoised value) so the React
+    // Compiler doesn't flag a post-render mutation of a render-scope value.
+    const frameMesh = frameGroupRef.current?.children[0] as THREE.Mesh | undefined;
+    if (frameMesh) (frameMesh.material as THREE.MeshStandardMaterial).opacity = glassOpacityRef.current;
     // Plain transparent + opacity "fake glass" instead of a physically
     // transmissive material. MeshPhysicalMaterial's `transmission` needs
     // an extra full scene capture per transmissive object per frame — one
@@ -212,7 +314,12 @@ function GlassFacade({
     // of a large chunk of the reported slowdown once these facades became
     // visible. This reads as glass-enough (tinted, slightly reflective
     // via envMap, backed by a warm interior glow) without that cost.
-    if (glassRef.current) glassRef.current.opacity = glassOpacityRef.current * 0.4;
+    if (glassRef.current) {
+      glassRef.current.opacity = glassOpacityRef.current * 0.55;
+      // Flush glazing buries the separate glow plane inside the solid mass, so
+      // the warm "interior lights on" beat now comes from the glass itself.
+      glassRef.current.emissiveIntensity = interiorRef.current * 1.1;
+    }
     if (lightMatRef.current) {
       lightMatRef.current.opacity = glassOpacityRef.current;
       lightMatRef.current.emissiveIntensity = interiorRef.current * 1.8;
@@ -238,13 +345,25 @@ function GlassFacade({
         <planeGeometry args={spec.size} />
         <meshStandardMaterial
           ref={glassRef}
-          color={PALETTE.mist}
-          roughness={0.1}
-          metalness={0.4}
+          color={PALETTE.glass}
+          emissive={PALETTE.gold}
+          emissiveIntensity={0}
+          roughness={0.07}
+          metalness={0.6}
+          envMapIntensity={1.4}
           transparent
           opacity={0}
         />
       </mesh>
+
+      {/* dark timber frame + mullions — all share one animated material */}
+      <group ref={frameGroupRef}>
+        {[...frame, ...mullions].map((m, i) => (
+          <mesh key={i} position={m.pos} material={frameMat}>
+            <boxGeometry args={m.size} />
+          </mesh>
+        ))}
+      </group>
     </group>
   );
 }
