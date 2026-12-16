@@ -6,7 +6,8 @@ This is a standalone prototype. The content below the hero in
 `app/page.tsx` is placeholder text.
 
 Stack: Next.js 16 (App Router, Turbopack), React 19, TypeScript,
-Tailwind CSS v4, GSAP ScrollTrigger + Lenis (scroll), framer-motion (headline).
+Tailwind CSS v4, GSAP ScrollTrigger (scroll progress), framer-motion (headline).
+Scrolling is the browser's native scroll, with no smooth-scroll library.
 No WebGL: the film is plain DOM with `transform` and `opacity`, so it runs
 smoothly on phones too.
 
@@ -24,7 +25,7 @@ npm run lint
 | File | Role |
 |---|---|
 | `components/hero/HeroExperience.tsx` | A 340svh-tall section with a sticky full-screen frame inside. Scrolling through the section drives progress from 0 to 1 |
-| `components/hero/useScrollTimeline.ts` | Lenis smooth scroll + ScrollTrigger. Writes progress to a ref and to the CSS variable `--scroll-progress`, without React re-renders |
+| `components/hero/useScrollTimeline.ts` | ScrollTrigger on native scroll. Writes progress to a ref and to the CSS variable `--scroll-progress`, without React re-renders |
 | `components/hero/ScrollFilm.tsx` | The film. One `requestAnimationFrame` loop sets each shot's opacity and camera move from progress. It skips frames when progress has not changed |
 | `components/ui/HeroOverlay.tsx` | Brand copy and buttons. The headline fades out over the first 30% of the scroll |
 | `lib/useDeviceTier.ts` | Returns `null` on the server and a value once the client has loaded. The film starts only after that. With `prefers-reduced-motion` the hero is one still screen (100svh) with no scroll film |
