@@ -23,7 +23,7 @@ npm run lint
 
 | File | Role |
 |---|---|
-| `components/hero/HeroExperience.tsx` | A 420svh-tall section with a sticky full-screen frame inside. Scrolling through the section drives progress from 0 to 1 |
+| `components/hero/HeroExperience.tsx` | A 340svh-tall section with a sticky full-screen frame inside. Scrolling through the section drives progress from 0 to 1 |
 | `components/hero/useScrollTimeline.ts` | Lenis smooth scroll + ScrollTrigger. Writes progress to a ref and to the CSS variable `--scroll-progress`, without React re-renders |
 | `components/hero/ScrollFilm.tsx` | The film. One `requestAnimationFrame` loop sets each shot's opacity and camera move from progress. It skips frames when progress has not changed |
 | `components/ui/HeroOverlay.tsx` | Brand copy and buttons. The headline fades out over the first 30% of the scroll |

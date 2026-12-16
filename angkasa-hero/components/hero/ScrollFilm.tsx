@@ -92,6 +92,8 @@ export default function ScrollFilm({
   const captionRefs = useRef<(HTMLDivElement | null)[]>([]);
   const videoRef = useRef<HTMLVideoElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  // Which shots were visible last frame, so hidden ones are left alone.
+  const shownRef = useRef<boolean[]>(SHOTS.map((_, i) => i === 0));
 
   useEffect(() => {
     if (!animated) return;
@@ -128,10 +130,21 @@ export default function ScrollFilm({
         const opacity = Math.min(fadeIn, fadeOut);
 
         const el = shotRefs.current[i];
+        const shown = opacity > 0.001;
+        const wasShown = shownRef.current[i];
+        // A shot that stays hidden needs no style writes at all: touching
+        // its styles every frame invalidated style for nothing.
+        if (!shown && !wasShown) return;
+        shownRef.current[i] = shown;
         if (el) {
           el.style.opacity = String(opacity);
-          el.style.visibility = opacity > 0.001 ? "visible" : "hidden";
-          if (opacity > 0.001) {
+          if (shown !== wasShown) {
+            el.style.visibility = shown ? "visible" : "hidden";
+            // Only on-screen shots get their own GPU layer. Four permanent
+            // full-screen layers of 2560px renders cost a lot of GPU memory.
+            el.style.willChange = shown ? "transform, opacity" : "auto";
+          }
+          if (shown) {
             const t = ease(clamp01((p - (start - FADE)) / (span + 2 * FADE)));
             const s = lerp(shot.from.s, shot.to.s, t);
             const x = lerp(shot.from.x, shot.to.x, t);
@@ -166,10 +179,11 @@ export default function ScrollFilm({
             ref={(el) => {
               shotRefs.current[i] = el;
             }}
-            className="absolute inset-0 will-change-[transform,opacity]"
+            className="absolute inset-0"
             style={{
               opacity: i === 0 ? 1 : 0,
               visibility: i === 0 ? "visible" : "hidden",
+              willChange: i === 0 ? "transform, opacity" : "auto",
               transform: `scale(${shot.from.s})`,
             }}
           >
@@ -189,15 +203,23 @@ export default function ScrollFilm({
               fetchPriority={i === 0 ? "high" : "auto"}
               className="h-full w-full object-cover"
               style={{ objectPosition: shot.focus }}
+              // Decode as soon as the file arrives. Hidden shots were otherwise
+              // decoded the moment they first faded in, and decoding a 2560px
+              // image mid-scroll is what made each crossfade stutter.
+              onLoad={(e) => {
+                e.currentTarget.decode().catch(() => {});
+              }}
             />
           </div>
         ))
       )}
 
-      {/* Cinematic grade: soft vignette + a low warm wash so the four renders,
-          made at different times, read as one sequence. */}
+      {/* Cinematic grade: a soft vignette and a low warm wash so the four
+          renders, made at different times, read as one sequence. The wash is
+          a plain translucent fill: a mix-blend layer over moving images
+          forced extra blending work on every frame. */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,rgba(14,12,10,0.55)_100%)]" />
-      <div className="pointer-events-none absolute inset-0 bg-[rgba(201,164,104,0.06)] mix-blend-soft-light" />
+      <div className="pointer-events-none absolute inset-0 bg-[rgba(201,164,104,0.04)]" />
 
       {/* Project caption for the shot on screen */}
       {!FILM_SRC && (

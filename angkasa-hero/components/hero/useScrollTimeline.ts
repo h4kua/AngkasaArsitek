@@ -33,12 +33,18 @@ export function useScrollTimeline(
     () => {
       if (!enabled || !containerRef.current) return;
 
+      // lerp, not duration: each wheel tick catches up within a few frames.
+      // duration 1.1 kept the page gliding for over a second after the wheel
+      // stopped, which read as heavy, laggy scrolling.
       const lenis = new Lenis({
-        duration: 1.1,
+        lerp: 0.16,
         smoothWheel: true,
       });
 
-      const raf = (time: number) => lenis.raf(time);
+      // gsap.ticker passes time in SECONDS; lenis.raf() expects MILLISECONDS.
+      // Passing seconds straight through made Lenis think ~0.016ms passed per
+      // frame, so a wheel tick took many seconds to scroll the page.
+      const raf = (time: number) => lenis.raf(time * 1000);
       gsap.ticker.add(raf);
       gsap.ticker.lagSmoothing(0);
       lenis.on("scroll", ScrollTrigger.update);

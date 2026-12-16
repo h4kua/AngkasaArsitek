@@ -7,8 +7,9 @@ import { useScrollTimeline } from "./useScrollTimeline";
 import ScrollFilm from "./ScrollFilm";
 import HeroOverlay from "../ui/HeroOverlay";
 
-// Total scroll distance driving the 0→1 timeline: four shots, ~1 screen each.
-const SCROLL_HEIGHT_VH = 420;
+// Total scroll distance driving the 0→1 timeline: four shots, a little under
+// one screen each. 420 made the hero feel long to scroll through.
+const SCROLL_HEIGHT_VH = 340;
 
 export default function HeroExperience() {
   // `tier` is null until the client has read the device (keeps SSR markup
