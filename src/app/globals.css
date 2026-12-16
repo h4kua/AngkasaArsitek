@@ -19,6 +19,13 @@
   --color-sage: #9caa8c;
   --color-sky: #c9d6dc;
 
+  /* The dark "film" register: the hero's night tone, reused for the
+     recognition band and the closing call to action so the page has
+     bookends instead of one long ivory scroll. Brass-light is the accent
+     on that dark ground. */
+  --color-night: #15120f;
+  --color-brass: #d9b98a;
+
   /* Brick red rather than a stock UI red -- stays inside the warm/earth
      family so a form error doesn't read as a different product's palette. */
   --color-danger: #a13a2f;
@@ -37,6 +44,8 @@
   --color-forest: var(--color-forest);
   --color-sage: var(--color-sage);
   --color-sky: var(--color-sky);
+  --color-night: var(--color-night);
+  --color-brass: var(--color-brass);
   --color-danger: var(--color-danger);
 
   --font-display: var(--font-fraunces);

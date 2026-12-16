@@ -9,6 +9,7 @@ import StackSection from "@/components/ui/StackSection";
 import StatStrip from "@/components/ui/StatStrip";
 import Button from "@/components/ui/Button";
 import Hero from "@/components/ui/Hero";
+import Recognition from "@/components/ui/Recognition";
 import { company, founders, projects, services, stats } from "@/lib/data";
 
 const featuredSlugs = [
@@ -24,6 +25,9 @@ const featuredProjects = featuredSlugs
   .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
 const [heroProject, ...gridProjects] = featuredProjects;
+// Two wide frames, then three: five projects never leave an empty slot.
+const wideProjects = gridProjects.slice(0, 2);
+const rowProjects = gridProjects.slice(2);
 
 export default function Home() {
   return (
@@ -113,24 +117,25 @@ export default function Home() {
                   priority
                   className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-ink/10" />
-                <div className="absolute inset-0 bg-accent/5 mix-blend-screen" />
+                {/* Dark grade from the bottom: a cream wash here flattened
+                    the photograph and left dark text on a muddy midtone. */}
+                <div className="absolute inset-0 bg-gradient-to-t from-night/85 via-night/25 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 lg:p-10">
                   <div>
-                    <p className="font-mono text-xs uppercase tracking-[0.18em] text-accent">
-                      {heroProject.category} · {heroProject.year}
+                    <p className="text-sm text-brass">
+                      {heroProject.category}, {heroProject.location}, {heroProject.year}
                     </p>
-                    <h3 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-paper sm:text-3xl lg:text-4xl">
+                    <h3 className="mt-1 font-display text-2xl font-semibold tracking-tight text-on-accent sm:text-3xl lg:text-5xl">
                       {heroProject.name}
                     </h3>
-                    <p className="mt-1 hidden max-w-[50ch] text-sm leading-relaxed text-paper/70 sm:block">
+                    <p className="mt-2 hidden max-w-[50ch] text-sm leading-relaxed text-on-accent/80 sm:block">
                       {heroProject.summary}
                     </p>
                   </div>
                   <ArrowUpRight
                     size={28}
                     weight="bold"
-                    className="mb-1 shrink-0 text-paper/60 transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent"
+                    className="mb-1 shrink-0 text-on-accent/70 transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-brass"
                   />
                 </div>
               </div>
@@ -138,54 +143,58 @@ export default function Home() {
           </Reveal>
         )}
 
-        {/* Grid projects */}
-        <div className="mt-8 grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {gridProjects.map((project, i) => {
-            const col = i % 3;
-            const dir: "left" | "up" | "right" =
-              col === 0 ? "left" : col === 2 ? "right" : "up";
-            return (
-              <Reveal
-                key={project.slug}
-                direction={dir}
-                delay={Math.floor(i / 3) * 0.1}
-              >
-                <ProjectCard project={project} />
-              </Reveal>
-            );
-          })}
+        {/* Grid projects: a wide two-up row, then three */}
+        <div className="mt-14 grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2">
+          {wideProjects.map((project) => (
+            <Reveal key={project.slug} direction="up">
+              <ProjectCard
+                project={project}
+                aspect="3/2"
+                sizes="(min-width: 1440px) 676px, (min-width: 640px) calc(50vw - 56px), 100vw"
+              />
+            </Reveal>
+          ))}
+        </div>
+        <div className="mt-14 grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          {rowProjects.map((project, i) => (
+            <Reveal key={project.slug} direction="up" delay={i * 0.06}>
+              <ProjectCard project={project} />
+            </Reveal>
+          ))}
         </div>
       </section>
+
+      <Recognition />
 
       {/* Manifesto / About teaser */}
       <StackSection className="z-10 border-t border-b border-line bg-surface">
         <div className="blueprint-grid pointer-events-none absolute inset-0 opacity-40" aria-hidden />
         <div className="relative mx-auto max-w-[1400px] px-6 py-20 lg:px-10 lg:py-28">
           <div className="grid grid-cols-1 items-start gap-16 lg:grid-cols-2 lg:gap-24">
-            {/* Project mosaic */}
+            {/* The two founders. This used to repeat four project photos
+                already shown in Selected work directly above. */}
             <Reveal direction="left" className="relative">
-              <div className="grid grid-cols-2 gap-2">
-                {featuredProjects.slice(0, 4).map((p) => (
-                  <div
-                    key={p.slug}
-                    className="relative aspect-square overflow-hidden bg-surface"
-                  >
-                    <ProjectImage
-                      src={p.images[0]}
-                      alt={p.name}
-                      width={600}
-                      height={600}
-                      sizes="(min-width: 1024px) 340px, 45vw"
-                      className="h-full w-full transition-transform duration-700 ease-out hover:scale-105"
-                    />
-                  </div>
+              <div className="grid grid-cols-2 gap-3">
+                {founders.map((f, i) => (
+                  <figure key={f.name} className={i === 1 ? "mt-12" : ""}>
+                    <div className="relative aspect-[4/5] overflow-hidden bg-surface">
+                      <ProjectImage
+                        src={f.image}
+                        alt={`Portrait of ${f.name.split(",")[0]}`}
+                        width={800}
+                        height={1000}
+                        sizes="(min-width: 1024px) 320px, 45vw"
+                        className="h-full w-full"
+                      />
+                    </div>
+                    <figcaption className="mt-3 text-sm">
+                      <span className="block font-semibold text-paper">
+                        {f.name.split(",")[0]}
+                      </span>
+                      <span className="text-muted">{f.role}</span>
+                    </figcaption>
+                  </figure>
                 ))}
-              </div>
-              <div className="absolute -bottom-4 -right-4 border border-line bg-ink px-5 py-4 lg:-bottom-6 lg:-right-6">
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">Founded</p>
-                <p className="font-display text-3xl font-extrabold tracking-tight text-paper">
-                  {company.founded}
-                </p>
               </div>
             </Reveal>
 
@@ -207,14 +216,6 @@ export default function Home() {
                 a pairing the studio credits for the unique, bold and
                 unexpected outcomes in its work since {company.founded}.
               </p>
-              <div className="mt-4 flex flex-wrap gap-4">
-                {founders.map((f) => (
-                  <div key={f.name} className="border-t border-line pt-3 pr-8">
-                    <p className="text-sm font-semibold text-paper">{f.name.split(",")[0]}</p>
-                    <p className="text-xs text-muted">{f.role}</p>
-                  </div>
-                ))}
-              </div>
               <div className="mt-8">
                 <Button href="/tentang" variant="ghost">
                   About Us

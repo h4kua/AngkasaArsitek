@@ -28,7 +28,7 @@ export default function LayananPage() {
 
       {/* Services index — each with its concrete deliverables */}
       <section className="mx-auto max-w-[1400px] px-6 pb-24 lg:px-10">
-        <div className="divide-y divide-line/70 overflow-hidden rounded-2xl border border-line/70 bg-surface-raised/50">
+        <div className="divide-y divide-line/70 overflow-hidden border border-line/70 bg-surface-raised/50">
           {services.map((service, i) => (
             <Reveal key={service.slug} delay={i * 0.04}>
               <div

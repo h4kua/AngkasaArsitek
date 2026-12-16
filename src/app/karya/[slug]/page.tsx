@@ -93,7 +93,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
       </section>
 
       <section className="mx-auto max-w-[1400px] px-6 pb-16 lg:px-10">
-        <Reveal className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-line/70 bg-surface shadow-[0_24px_60px_-32px_rgba(42,37,32,0.4)]">
+        <Reveal className="relative aspect-[16/9] w-full overflow-hidden border border-line/70 bg-surface">
           <ProjectImage
             src={project.images[0]}
             alt={`${project.name}, ${project.category} in ${project.location}`}
@@ -137,7 +137,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             )}
           </Reveal>
           <Reveal direction="right" delay={0.1}>
-            <dl className="grid grid-cols-2 gap-6 rounded-2xl border border-line/70 bg-surface-raised/70 p-6 lg:grid-cols-1">
+            <dl className="grid grid-cols-2 gap-6 border border-line/70 bg-surface-raised/70 p-6 lg:grid-cols-1">
               <div>
                 <dt className="font-mono text-xs uppercase tracking-[0.18em] text-muted">
                   Category
@@ -218,7 +218,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
                 <Reveal
                   key={src}
                   delay={i * 0.06}
-                  className={`group relative w-full overflow-hidden rounded-2xl border border-line/70 bg-surface shadow-[0_18px_40px_-26px_rgba(42,37,32,0.35)] ${aspect} ${span}`}
+                  className={`group relative w-full overflow-hidden border border-line/70 bg-surface ${aspect} ${span}`}
                 >
                   <ProjectImage
                     src={src}

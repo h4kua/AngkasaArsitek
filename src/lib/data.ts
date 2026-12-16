@@ -116,6 +116,32 @@ export const clients: string[] = [
 export const achievements: string[] = [
   'Featured in "100+ Indonesian Architecture Firms and Emerging", selected among 100 Arsitek Indonesia',
   "Best Architecture Firm & Best Architect — Inara Award 2019",
+  "Saham Rakyat Office published on ArchDaily",
+];
+
+/** The same recognition, structured for display. Each entry is on record:
+ * the first two on the studio's own About page, the third on ArchDaily's
+ * office listing for the studio. */
+export const recognitions: {
+  title: string;
+  source: string;
+  year?: number;
+  href?: string;
+}[] = [
+  {
+    title: "Best Architecture Firm and Best Architect",
+    source: "Inara Award",
+    year: 2019,
+  },
+  {
+    title: "Selected among 100 Arsitek Indonesia",
+    source: "100+ Indonesian Architecture Firms and Emerging",
+  },
+  {
+    title: "Saham Rakyat Office, published",
+    source: "ArchDaily",
+    href: "https://www.archdaily.com/office/angkasa-architects",
+  },
 ];
 
 /** The six disciplines listed under "What We Do" on the official site. */

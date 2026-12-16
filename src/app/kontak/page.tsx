@@ -40,7 +40,7 @@ export default function KontakPage() {
           </Reveal>
 
           <Reveal direction="right" delay={0.1} className="flex flex-col gap-8">
-            <div className="rounded-2xl border border-line/70 bg-surface-raised/70 p-6">
+            <div className="border border-line/70 bg-surface-raised/70 p-6">
               <p className="font-mono text-xs uppercase tracking-[0.22em] text-accent">
                 Direct Contact
               </p>
@@ -89,7 +89,7 @@ export default function KontakPage() {
               </ul>
             </div>
 
-            <div className="group aspect-[4/3] w-full overflow-hidden rounded-2xl border border-line/70 shadow-[0_18px_40px_-26px_rgba(42,37,32,0.35)]">
+            <div className="group aspect-[4/3] w-full overflow-hidden border border-line/70">
               <iframe
                 title="Angkasa Architects location"
                 src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
@@ -163,13 +163,17 @@ export default function KontakPage() {
               {company.cities.length} cities. For projects outside the city,
               coordination runs online with scheduled site visits.
             </p>
-            <ul className="mt-7 flex flex-wrap gap-2.5">
-              {company.cities.map((city) => (
-                <li
-                  key={city}
-                  className="rounded-full border border-line/70 bg-surface-raised px-4 py-2 text-sm text-paper"
-                >
+            <ul className="mt-7 font-display text-2xl font-light leading-[1.5] text-paper">
+              {company.cities.map((city, i) => (
+                <li key={city} className="inline">
                   {city}
+                  {i < company.cities.length - 1 && (
+                    <>
+                      <span aria-hidden className="mx-2.5 text-accent/70">
+                        /
+                      </span>{" "}
+                    </>
+                  )}
                 </li>
               ))}
             </ul>

@@ -52,7 +52,7 @@ export default function Nav() {
       <div className="mx-auto max-w-[1400px]">
         <div
           className={`flex h-[60px] items-center justify-between border border-line/70 bg-surface-raised/80 px-5 shadow-[0_16px_44px_-22px_rgba(42,37,32,0.35)] backdrop-blur-xl transition-[border-radius] duration-300 sm:px-6 lg:px-8 ${
-            open ? "rounded-t-2xl" : "rounded-2xl"
+            open ? "rounded-t-sm" : "rounded-sm"
           }`}
         >
           <Link
@@ -83,7 +83,7 @@ export default function Nav() {
             })}
             <Link
               href="/kontak"
-              className="group inline-flex items-center gap-1.5 rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-on-accent shadow-[0_0_0_0_rgba(140,104,54,0)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-dim hover:shadow-[0_10px_28px_-10px_rgba(140,104,54,0.55)] active:translate-y-0 active:scale-[0.97]"
+              className="group inline-flex items-center gap-1.5 bg-accent px-5 py-2.5 text-sm font-medium text-on-accent shadow-[0_0_0_0_rgba(140,104,54,0)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-dim hover:shadow-[0_10px_28px_-10px_rgba(140,104,54,0.55)] active:translate-y-0 active:scale-[0.97]"
             >
               Contact Us
               <ArrowUpRight
@@ -126,7 +126,7 @@ export default function Nav() {
               animate={{ height: "auto", opacity: 1 }}
               exit={reduce ? undefined : { height: 0, opacity: 0 }}
               transition={{ duration: 0.35, ease: EASE }}
-              className="overflow-hidden rounded-b-2xl border-x border-b border-line/70 bg-surface-raised/95 shadow-[0_16px_44px_-22px_rgba(42,37,32,0.35)] backdrop-blur-xl lg:hidden"
+              className="overflow-hidden rounded-b-sm border-x border-b border-line/70 bg-surface-raised/95 shadow-[0_16px_44px_-22px_rgba(42,37,32,0.35)] backdrop-blur-xl lg:hidden"
             >
               <ul className="flex flex-col px-6 py-2">
                 {links.map((link, i) => (

@@ -16,7 +16,7 @@ interface FormErrors {
 }
 
 const inputStyles =
-  "rounded-xl border border-line/80 bg-surface-raised/60 px-4 py-3 text-sm text-paper placeholder:text-muted transition-colors duration-200 hover:border-muted focus:border-accent focus:outline-none";
+  "border border-line/80 bg-surface-raised/60 px-4 py-3 text-sm text-paper placeholder:text-muted transition-colors duration-200 hover:border-muted focus:border-accent focus:outline-none";
 const inputErrorStyles = "border-danger focus:border-danger";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -203,7 +203,7 @@ export default function ContactForm({
       <button
         type="submit"
         disabled={submitting}
-        className="group inline-flex w-fit items-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-medium text-on-accent shadow-[0_0_0_0_rgba(140,104,54,0)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-dim hover:shadow-[0_10px_32px_-8px_rgba(140,104,54,0.55)] active:translate-y-0 active:scale-[0.97] disabled:opacity-70"
+        className="group inline-flex w-fit items-center gap-2 bg-accent px-6 py-3.5 text-sm font-medium text-on-accent shadow-[0_0_0_0_rgba(140,104,54,0)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent-dim hover:shadow-[0_10px_32px_-8px_rgba(140,104,54,0.55)] active:translate-y-0 active:scale-[0.97] disabled:opacity-70"
       >
         {submitting ? "Opening WhatsApp…" : "Send via WhatsApp"}
         <PaperPlaneTilt

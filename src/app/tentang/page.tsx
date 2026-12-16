@@ -54,7 +54,7 @@ export default function TentangPage() {
             >
               <Reveal
                 direction={flipped ? "right" : "left"}
-                className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-line/70 bg-surface shadow-[0_24px_60px_-32px_rgba(42,37,32,0.4)]"
+                className="relative aspect-[4/5] w-full overflow-hidden border border-line/70 bg-surface"
               >
                 <ProjectImage
                   src={founder.image}
@@ -62,6 +62,7 @@ export default function TentangPage() {
                   width={800}
                   height={1000}
                   sizes="(min-width: 1024px) 660px, calc(100vw - 48px)"
+                  priority={i === 0}
                   className="h-full w-full"
                 />
               </Reveal>
@@ -150,7 +151,7 @@ export default function TentangPage() {
             <ul className="mt-8 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3">
               {team.map((member) => (
                 <li key={member.name}>
-                  <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-line/70 bg-surface-raised">
+                  <div className="relative aspect-square w-full overflow-hidden border border-line/70 bg-surface-raised">
                     <ProjectImage
                       src={member.image}
                       alt={member.name}
@@ -197,13 +198,18 @@ export default function TentangPage() {
               Surabaya and Medan — for private owners, developers and public
               figures alike.
             </p>
-            <ul className="mt-8 flex flex-wrap gap-2.5">
-              {clients.map((client) => (
-                <li
-                  key={client}
-                  className="rounded-full border border-line/70 bg-surface-raised px-4 py-2 text-sm text-paper"
-                >
-                  {client}
+            {/* One run of display type rather than tags, as on Home. */}
+            <ul className="mt-8 font-display text-xl font-light leading-[1.6] text-paper sm:text-2xl">
+              {clients.map((client, i) => (
+                <li key={client} className="inline">
+                  <span className="sm:whitespace-nowrap">{client}</span>
+                  {i < clients.length - 1 && (
+                    <>
+                      <span aria-hidden className="mx-2.5 text-accent/70">
+                        /
+                      </span>{" "}
+                    </>
+                  )}
                 </li>
               ))}
             </ul>
