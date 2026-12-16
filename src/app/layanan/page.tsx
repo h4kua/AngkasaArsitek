@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import ClosingCta from "@/components/ui/ClosingCta";
 import Reveal from "@/components/ui/Reveal";
+import { ArrowDown } from "@phosphor-icons/react/dist/ssr";
 import { faqs, processSteps, services } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -13,17 +14,44 @@ export const metadata: Metadata = {
 export default function LayananPage() {
   return (
     <>
-      <section className="mx-auto max-w-2xl px-6 pt-14 pb-16 text-center lg:px-10 lg:pt-20">
-        <Reveal>
-          <h1 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-            Six disciplines.
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted">
-            Whether it is a private house or a large public facility, the process
-            is the same: from initial consultation through to supervision on
-            site. Below is each discipline and exactly what you receive.
-          </p>
-        </Reveal>
+      {/* Opens with the six disciplines as a jump index: the page is long,
+          and most visitors come for one of them. */}
+      <section className="mx-auto max-w-[1400px] px-6 pt-14 pb-16 lg:px-10 lg:pt-20">
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-end lg:gap-20">
+          <Reveal>
+            <h1 className="font-display text-5xl font-semibold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
+              Six disciplines.
+            </h1>
+            <p className="mt-6 max-w-[50ch] text-base leading-relaxed text-muted sm:text-lg">
+              Whether it is a private house or a large public facility, the
+              process is the same: from initial consultation through to
+              supervision on site. Below is each discipline and exactly what
+              you receive.
+            </p>
+          </Reveal>
+          <Reveal delay={0.08}>
+            <nav aria-label="Disciplines on this page">
+              <ul className="grid gap-x-8 border-t border-line sm:grid-cols-2">
+                {services.map((service) => (
+                  <li key={service.slug} className="border-b border-line">
+                    <a
+                      href={`#${service.slug}`}
+                      className="group flex items-center justify-between gap-4 py-4 text-base font-medium transition-colors duration-200 hover:text-accent"
+                    >
+                      {service.name}
+                      <ArrowDown
+                        size={16}
+                        weight="bold"
+                        aria-hidden
+                        className="shrink-0 text-muted transition-transform duration-300 group-hover:translate-y-0.5 group-hover:text-accent"
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </Reveal>
+        </div>
       </section>
 
       {/* Services index — each with its concrete deliverables */}

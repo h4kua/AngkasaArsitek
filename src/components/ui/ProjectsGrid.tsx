@@ -30,7 +30,7 @@ export default function ProjectsGrid({ projects }: ProjectsGridProps) {
 
   return (
     <div>
-      <div className="flex gap-3 overflow-x-auto pb-2 sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0">
+      <div className="flex gap-3 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0">
         {(["All", ...categories] as const).map((cat) => (
           <button
             key={cat}

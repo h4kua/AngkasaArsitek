@@ -22,21 +22,54 @@ export const metadata: Metadata = {
 export default function TentangPage() {
   return (
     <>
-      <section className="mx-auto max-w-2xl px-6 pt-14 pb-16 text-center lg:px-10 lg:pt-20">
-        <Reveal>
-          <h1 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-            A name that means to soar to the highest.
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted">
-            The meaning behind Angkasa is to soar to the highest. That is the
-            fundamental of our vision and mission — to become the foremost and
-            best in every aspect, with no boundaries in designing, like an
-            artist with a blank canvas where the sky is the limit.
-          </p>
-          <p className="mx-auto mt-4 font-mono text-xs uppercase tracking-[0.24em] text-accent">
-            {company.hashtag}
-          </p>
-        </Reveal>
+      {/* Opens on the word itself, set as a dictionary entry: the studio's
+          name is the Indonesian word for the sky. */}
+      <section className="mx-auto max-w-[1400px] px-6 pt-14 pb-20 lg:px-10 lg:pt-20">
+        <div className="grid gap-12 lg:grid-cols-[1.35fr_1fr] lg:gap-20">
+          <Reveal>
+            <p className="font-display text-2xl italic text-paper">
+              angkasa{" "}
+              <span className="font-sans text-sm not-italic text-muted">
+                noun, Indonesian
+              </span>
+            </p>
+            <p className="mt-1 text-base text-muted">
+              the sky; the space above the earth
+            </p>
+            <h1 className="mt-10 max-w-[13ch] text-balance font-display text-5xl font-semibold leading-[1.02] tracking-tight sm:text-6xl lg:text-7xl">
+              A name that means to soar to the highest.
+            </h1>
+          </Reveal>
+          <Reveal delay={0.08} className="lg:pt-28">
+            <p className="max-w-[52ch] text-lg leading-relaxed text-paper/85">
+              The meaning behind Angkasa is to soar to the highest. That is the
+              fundamental of our vision and mission — to become the foremost
+              and best in every aspect, with no boundaries in designing, like
+              an artist with a blank canvas where the sky is the limit.
+            </p>
+            <p className="mt-5 text-sm font-medium text-accent">
+              {company.hashtag}
+            </p>
+            <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6 text-sm">
+              <div>
+                <dt className="text-muted">Founded</dt>
+                <dd className="mt-1 font-medium">{company.founded}, Pekanbaru</dd>
+              </div>
+              <div>
+                <dt className="text-muted">Principals</dt>
+                <dd className="mt-1 font-medium">{founders.length} IAI architects</dd>
+              </div>
+              <div>
+                <dt className="text-muted">Studio team</dt>
+                <dd className="mt-1 font-medium">{team.length} people</dd>
+              </div>
+              <div>
+                <dt className="text-muted">Built work</dt>
+                <dd className="mt-1 font-medium">{company.cities.length} cities</dd>
+              </div>
+            </dl>
+          </Reveal>
+        </div>
       </section>
 
       {/* Founders */}

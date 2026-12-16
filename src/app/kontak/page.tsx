@@ -18,25 +18,24 @@ const mapQuery = encodeURIComponent(company.address);
 export default function KontakPage() {
   return (
     <>
-      <section className="mx-auto max-w-2xl px-6 pt-14 pb-16 text-center lg:px-10 lg:pt-20">
-        <Reveal>
-          <h1 className="font-display text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-            Let us start a conversation.
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted">
-            Fill in the form below or reach us directly. We usually reply within
-            one working day.
-          </p>
-        </Reveal>
-      </section>
-
-      <section className="mx-auto max-w-[1400px] px-6 pb-24 lg:px-10">
+      {/* No separate opening block: the headline starts the form column, so
+          the page reads as a letter with the studio's details beside it. */}
+      <section className="mx-auto max-w-[1400px] px-6 pt-14 pb-24 lg:px-10 lg:pt-20">
         <div className="grid grid-cols-1 gap-16 lg:grid-cols-[1fr_1fr]">
           <Reveal direction="left">
-            <ContactForm
-              whatsappNumber={whatsappNumber}
-              serviceOptions={services.map((s) => s.name)}
-            />
+            <h1 className="max-w-[12ch] font-display text-5xl font-semibold leading-[1.02] tracking-tight sm:text-6xl">
+              Let us start a conversation.
+            </h1>
+            <p className="mt-6 max-w-[46ch] text-base leading-relaxed text-muted sm:text-lg">
+              Fill in the form below or reach us directly. We usually reply
+              within one working day.
+            </p>
+            <div className="mt-12">
+              <ContactForm
+                whatsappNumber={whatsappNumber}
+                serviceOptions={services.map((s) => s.name)}
+              />
+            </div>
           </Reveal>
 
           <Reveal direction="right" delay={0.1} className="flex flex-col gap-8">
