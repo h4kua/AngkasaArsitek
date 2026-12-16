@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { animate, useInView, useReducedMotion } from "motion/react";
+import { animate, useInView } from "motion/react";
+import usePrefersReducedMotion from "@/hooks/usePrefersReducedMotion";
 
 interface CountUpProps {
   value: string;
@@ -10,7 +11,9 @@ interface CountUpProps {
 export default function CountUp({ value }: CountUpProps) {
   const spanRef = useRef<HTMLSpanElement>(null);
   const inView = useInView(spanRef, { once: true, amount: 0.6 });
-  const reduce = useReducedMotion();
+  // Hydration-safe: the server always renders "0", so the first client
+  // render must too, or a reduced-motion visitor gets a hydration error.
+  const reduce = usePrefersReducedMotion();
   const numeric = parseInt(value.replace(/[^0-9]/g, ""), 10);
   const suffix = value.replace(/[0-9]/g, "");
 

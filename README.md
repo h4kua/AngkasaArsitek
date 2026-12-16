@@ -6,7 +6,7 @@ Pekanbaru. This repository holds two separate Next.js apps:
 | Folder | What it is | Dev URL |
 |---|---|---|
 | `/` (root, `src/`) | The full site: home, about, services, project gallery, contact | http://localhost:3000 |
-| `angkasa-hero/` | Prototype of a cinematic scroll hero, built on its own. See [angkasa-hero/README.md](angkasa-hero/README.md) | http://localhost:3000 |
+| `angkasa-hero/` | Standalone prototype of the scroll-film hero. The Home page now uses a port of it (`src/components/ui/Hero.tsx`). See [angkasa-hero/README.md](angkasa-hero/README.md) | http://localhost:3000 |
 
 The two apps share no code. Each has its own `package.json` and
 `node_modules`. To run both at the same time, start one of them on another
@@ -37,7 +37,7 @@ npm run lint
 
 | Route | File | Content |
 |---|---|---|
-| `/` | `src/app/page.tsx` | Home |
+| `/` | `src/app/page.tsx` | Home: scroll-film hero of four project renders (`src/components/ui/Hero.tsx`, images in `public/hero/`), then stats, services, selected work, about teaser |
 | `/tentang` | `src/app/tentang/page.tsx` | About |
 | `/layanan` | `src/app/layanan/page.tsx` | Services |
 | `/karya` | `src/app/karya/page.tsx` | Project gallery |
