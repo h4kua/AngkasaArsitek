@@ -217,7 +217,11 @@ export default function TentangPage() {
         </div>
       </section>
 
-      <ClosingCta eyebrow="Let's talk" title="Want to talk through your project?" />
+      <ClosingCta
+        eyebrow="Let's talk"
+        title="Want to talk through your project?"
+        image="/hero/01-mp-mall-1920.webp"
+      />
     </>
   );
 }

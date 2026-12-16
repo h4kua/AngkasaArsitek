@@ -30,7 +30,11 @@ export default function KaryaPage() {
         <ProjectsGrid projects={projects} />
       </section>
 
-      <ClosingCta eyebrow="Your turn" title="Your project could be next." />
+      <ClosingCta
+        eyebrow="Your turn"
+        title="Your project could be next."
+        image="/hero/04-cassaville-gate-1920.webp"
+      />
     </>
   );
 }

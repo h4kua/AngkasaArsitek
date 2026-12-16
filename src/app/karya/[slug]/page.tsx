@@ -92,19 +92,23 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         </Reveal>
       </section>
 
-      <section className="mx-auto max-w-[1400px] px-6 pb-16 lg:px-10">
-        <Reveal className="relative aspect-[16/9] w-full overflow-hidden border border-line/70 bg-surface">
-          <ProjectImage
-            src={project.images[0]}
-            alt={`${project.name}, ${project.category} in ${project.location}`}
-            width={1600}
-            height={900}
-            sizes="(min-width: 1440px) 1360px, (min-width: 1024px) calc(100vw - 80px), calc(100vw - 48px)"
-            priority
-            className="h-full w-full"
-          />
-        </Reveal>
-      </section>
+      {/* Projects without published photography skip the lead image rather
+          than showing a full-width "coming soon" box. */}
+      {project.images[0] && (
+        <section className="mx-auto max-w-[1400px] px-6 pb-16 lg:px-10">
+          <Reveal className="relative aspect-[16/9] w-full overflow-hidden border border-line/70 bg-surface">
+            <ProjectImage
+              src={project.images[0]}
+              alt={`${project.name}, ${project.category} in ${project.location}`}
+              width={1600}
+              height={900}
+              sizes="(min-width: 1440px) 1360px, (min-width: 1024px) calc(100vw - 80px), calc(100vw - 48px)"
+              priority
+              className="h-full w-full"
+            />
+          </Reveal>
+        </section>
+      )}
 
       <section className="mx-auto max-w-[1400px] px-6 pb-20 lg:px-10">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px]">
@@ -268,6 +272,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
       <ClosingCta
         eyebrow="Similar vision?"
         title="Have a site and a similar idea?"
+        image="/hero/02-parkville-1920.webp"
       />
     </>
   );

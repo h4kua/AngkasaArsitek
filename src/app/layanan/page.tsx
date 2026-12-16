@@ -162,6 +162,7 @@ export default function LayananPage() {
       <ClosingCta
         eyebrow="Ready when you are"
         title="Tell us what you need to build."
+        image="/hero/03-cassaville-aerial-1920.webp"
       />
     </>
   );

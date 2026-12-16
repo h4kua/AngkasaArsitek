@@ -46,6 +46,9 @@ export function getRelatedProjects(
       if (p.category === current.category) score += 4;
       if (sameRegion(p.location, current.location)) score += 2;
       if (p.source === "official") score += 1;
+      // A related card without photography is a "coming soon" box, and
+      // three of them in a row read as the same item repeated.
+      if (p.images.length > 0) score += 8;
       return { project: p, score };
     })
     .sort((a, b) => {
