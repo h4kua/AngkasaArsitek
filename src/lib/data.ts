@@ -113,6 +113,17 @@ export const clients: string[] = [
   "Najla Bisyir (Owner of Bittersweet by Najla)",
 ];
 
+/**
+ * Clients whose project is published on this site. Only matches stated in
+ * the project records themselves: AT House names Arief Muhammad and Tia
+ * Pangestika as its owners, and Bakajin House is the Bakajin house. The
+ * other clients' projects are not published by the studio.
+ */
+export const clientProjects: Record<string, string> = {
+  "Arief Muhammad & Tia Pangestika": "at-house",
+  Bakajin: "bakajin-house",
+};
+
 export const achievements: string[] = [
   'Featured in "100+ Indonesian Architecture Firms and Emerging", selected among 100 Arsitek Indonesia',
   "Best Architecture Firm & Best Architect — Inara Award 2019",
@@ -148,6 +159,7 @@ export const recognitions: {
 export const services: Service[] = [
   {
     slug: "private-housing",
+    example: "ci-house",
     name: "Private Housing",
     description: "Private homes designed from concept through construction detail.",
     detail:
@@ -162,6 +174,7 @@ export const services: Service[] = [
   },
   {
     slug: "residential-area",
+    example: "cassaville",
     name: "Residential Area",
     description: "Planning for small to mid-scale residential developments.",
     detail:
@@ -176,6 +189,7 @@ export const services: Service[] = [
   },
   {
     slug: "villas-and-resorts",
+    example: "p-villas",
     name: "Villas and Resorts",
     description: "Retreat and hospitality projects that answer to their landscape.",
     detail:
@@ -190,6 +204,7 @@ export const services: Service[] = [
   },
   {
     slug: "commercial-and-office",
+    example: "mp-mall",
     name: "Commercial and Office Complex",
     description: "Offices, retail and business facilities.",
     detail:
@@ -204,6 +219,7 @@ export const services: Service[] = [
   },
   {
     slug: "master-planning",
+    example: "the-parkville",
     name: "Master Planning",
     description: "Large-scale area planning and phased development.",
     detail:
@@ -218,6 +234,7 @@ export const services: Service[] = [
   },
   {
     slug: "architectural-interiors",
+    example: "saham-rakyat-office",
     name: "Architectural Interiors",
     description: "Interiors developed as a continuation of the architecture.",
     detail:

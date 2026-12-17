@@ -5,6 +5,8 @@ export interface Service {
   detail: string;
   /** Concrete outputs the client receives for this service. */
   deliverables: string[];
+  /** Slug of a studio project that shows this discipline, for /layanan. */
+  example?: string;
 }
 
 /** One stage of the studio's working method, shown on /layanan. */

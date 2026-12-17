@@ -1,6 +1,7 @@
-import { Fragment } from "react";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr";
+import { getClientProjects } from "@/lib/client-projects";
 import { clients, recognitions } from "@/lib/data";
+import ClientList from "./ClientList";
 import Reveal from "./Reveal";
 
 /**
@@ -25,23 +26,12 @@ export default function Recognition() {
         </Reveal>
 
         <Reveal delay={0.06}>
-          <p className="mt-12 max-w-[68rem] text-pretty font-display text-2xl font-light leading-[1.45] text-on-accent/90 sm:text-3xl lg:text-[2.6rem] lg:leading-[1.35]">
-            {/* Names never break inside themselves (from sm up); the line
-                wraps at the space after each separator. */}
-            {clients.map((client, i) => (
-              <Fragment key={client}>
-                <span className="sm:whitespace-nowrap">{client}</span>
-                {i < clients.length - 1 && (
-                  <>
-                    <span aria-hidden className="mx-3 text-brass/70 lg:mx-4">
-                      /
-                    </span>{" "}
-                  </>
-                )}
-              </Fragment>
-            ))}
-          </p>
-          <p className="mt-6 text-sm text-on-accent/60">
+          {/* Names never break inside themselves (from sm up); the line
+              wraps at the space after each separator. */}
+          <div className="mt-12 max-w-[68rem]">
+            <ClientList clients={clients} projects={getClientProjects()} />
+          </div>
+          <p className="mt-3 text-sm text-on-accent/60">
             Clients as published by the studio. Built work spans Pekanbaru,
             Jakarta, Bali, Surabaya, Medan, Pontianak and Batam.
           </p>

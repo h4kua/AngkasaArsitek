@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { InstagramLogo } from "@phosphor-icons/react/dist/ssr";
+import ClientList from "@/components/ui/ClientList";
 import ClosingCta from "@/components/ui/ClosingCta";
+import { getClientProjects } from "@/lib/client-projects";
 import ProjectImage from "@/components/ui/ProjectImage";
 import Reveal from "@/components/ui/Reveal";
 import {
@@ -231,21 +233,16 @@ export default function TentangPage() {
               Surabaya and Medan — for private owners, developers and public
               figures alike.
             </p>
-            {/* One run of display type rather than tags, as on Home. */}
-            <ul className="mt-8 font-display text-xl font-light leading-[1.6] text-paper sm:text-2xl">
-              {clients.map((client, i) => (
-                <li key={client} className="inline">
-                  <span className="sm:whitespace-nowrap">{client}</span>
-                  {i < clients.length - 1 && (
-                    <>
-                      <span aria-hidden className="mx-2.5 text-accent/70">
-                        /
-                      </span>{" "}
-                    </>
-                  )}
-                </li>
-              ))}
-            </ul>
+            {/* One run of display type rather than tags, as on Home; each
+                name opens its project, where one is published. */}
+            <div className="mt-8">
+              <ClientList
+                clients={clients}
+                projects={getClientProjects()}
+                tone="light"
+                size="md"
+              />
+            </div>
           </Reveal>
         </div>
       </section>
